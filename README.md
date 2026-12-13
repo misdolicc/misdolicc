@@ -14,9 +14,9 @@
 
 
 <p align="center">
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=misdolicc&theme=tokyonight&animation=sequence" width="100%" />
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=misdolicc&theme=tokyonight&animation=sequence" width="49.6%" /><img src="./spacer.png" width="0.7%" alt="" /><img src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=misdolicc&theme=tokyonight&animation=sequence" width="49.6%" />
-  <img src="https://streak-stats.demolab.com?user=misdolicc&theme=tokyonight&hide_border=true&card_width=700&card_height=200" width="100%" />
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=misdolicc&theme=tokyonight&title_color=b1bfdc&text_color=cfcadb&bg_color=201d2bcc&border_color=6c6daa66&icon_color=9aa4dc&chart_color=7e87ba&animation=load" width="100%" />
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=misdolicc&theme=tokyonight&title_color=b1bfdc&text_color=cfcadb&bg_color=201d2bcc&border_color=6c6daa66&icon_color=9aa4dc&chart_color=7e87ba&animation=load" width="49.6%" /><img src="./spacer.png" width="0.7%" alt="" /><img src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=misdolicc&theme=tokyonight&title_color=b1bfdc&text_color=cfcadb&bg_color=201d2bcc&border_color=6c6daa66&icon_color=9aa4dc&chart_color=7e87ba&animation=load" width="49.6%" />
+  <img src="https://streak-stats.demolab.com?user=misdolicc&card_width=700&card_height=200&background=201d2bcc&border=6c6daa66&stroke=9aa4dc55&ring=9aa4dc&fire=d9ad6c&currStreakNum=b1bfdc&sideNums=b1bfdc&currStreakLabel=d9ad6c&sideLabels=cfcadb&dates=cfcadbaa" width="100%" />
 </p>
 
 <p align="center">
