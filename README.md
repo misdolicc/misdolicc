@@ -3,13 +3,13 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" />
-  <img src="https://img.shields.io/badge/C%23-512BD4?style=flat-square&logo=dotnet&logoColor=white" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" />
-  <img src="https://img.shields.io/badge/C++-00599C?style=flat-square&logo=cplusplus&logoColor=white" />
-  <img src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white" />
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Python-dcd8ee?style=flat-square&logo=python&logoColor=4a4680" /><img src="https://img.shields.io/badge/Python-2a2640?style=flat-square&logo=python&logoColor=b1bfdc" alt="Python" /></picture>
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Rust-dcd8ee?style=flat-square&logo=rust&logoColor=4a4680" /><img src="https://img.shields.io/badge/Rust-2a2640?style=flat-square&logo=rust&logoColor=b1bfdc" alt="Rust" /></picture>
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/C%23-dcd8ee?style=flat-square&logo=dotnet&logoColor=4a4680" /><img src="https://img.shields.io/badge/C%23-2a2640?style=flat-square&logo=dotnet&logoColor=b1bfdc" alt="C#" /></picture>
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/TypeScript-dcd8ee?style=flat-square&logo=typescript&logoColor=4a4680" /><img src="https://img.shields.io/badge/TypeScript-2a2640?style=flat-square&logo=typescript&logoColor=b1bfdc" alt="TypeScript" /></picture>
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/JavaScript-dcd8ee?style=flat-square&logo=javascript&logoColor=4a4680" /><img src="https://img.shields.io/badge/JavaScript-2a2640?style=flat-square&logo=javascript&logoColor=b1bfdc" alt="JavaScript" /></picture>
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/C++-dcd8ee?style=flat-square&logo=cplusplus&logoColor=4a4680" /><img src="https://img.shields.io/badge/C++-2a2640?style=flat-square&logo=cplusplus&logoColor=b1bfdc" alt="C++" /></picture>
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Three.js-dcd8ee?style=flat-square&logo=threedotjs&logoColor=4a4680" /><img src="https://img.shields.io/badge/Three.js-2a2640?style=flat-square&logo=threedotjs&logoColor=b1bfdc" alt="Three.js" /></picture>
 </p>
 
 
