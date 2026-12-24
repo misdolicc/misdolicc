@@ -26,7 +26,7 @@ def gql(query, **variables):
     req = urllib.request.Request(
         "https://api.github.com/graphql",
         json.dumps({"query": query, "variables": variables}).encode(),
-        {"Authorization": "bearer " + os.environ["GITHUB_TOKEN"], "User-Agent": "cards"})
+        {"Authorization": "bearer " + os.environ["GITHUB_TOKEN"], "User-Agent": "cards", "Time-Zone": "Asia/Shanghai"})
     with urllib.request.urlopen(req, timeout=60) as r:
         body = json.load(r)
     if body.get("errors"):
@@ -43,7 +43,7 @@ def fetch(login):
       contributionsCollection{
         contributionCalendar{totalContributions}
         commitContributionsByRepository(maxRepositories:100){
-          contributions{totalCount} repository{isPrivate primaryLanguage{name color}}}}}}""", login=login)
+          contributions{totalCount} repository{name isPrivate primaryLanguage{name color}}}}}}""", login=login)
     days, commits = {}, 0
     now = datetime.now(timezone.utc)
     for year in range(int(user["createdAt"][:4]), now.year + 1):
@@ -136,7 +136,7 @@ def languages(t, user):
     for item in user["contributionsCollection"]["commitContributionsByRepository"]:
         repo = item["repository"]
         lang = repo["primaryLanguage"]
-        if lang and not repo["isPrivate"]:
+        if lang and not repo["isPrivate"] and repo["name"] != user["login"]:  # skip this profile repo
             total[lang["name"]] = total.get(lang["name"], 0) + item["contributions"]["totalCount"]
             color[lang["name"]] = lang["color"] or t["chart"]
     top = sorted(total.items(), key=lambda kv: -kv[1])[:5]
