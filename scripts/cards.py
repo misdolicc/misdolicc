@@ -26,7 +26,7 @@ def gql(query, **variables):
     req = urllib.request.Request(
         "https://api.github.com/graphql",
         json.dumps({"query": query, "variables": variables}).encode(),
-        {"Authorization": "bearer " + os.environ["GITHUB_TOKEN"], "User-Agent": "cards", "Time-Zone": "Asia/Shanghai"})
+        {"Authorization": "bearer " + os.environ["GITHUB_TOKEN"], "User-Agent": "cards"})
     with urllib.request.urlopen(req, timeout=60) as r:
         body = json.load(r)
     if body.get("errors"):
