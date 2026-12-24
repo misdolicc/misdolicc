@@ -1,7 +1,7 @@
 """Render profile cards as SVG from the GitHub GraphQL API. Usage: cards.py OUTDIR
 Env: GITHUB_TOKEN, LOGIN. Only public repositories are counted for stars/languages."""
-import json, math, os, sys, urllib.request
-from datetime import date, datetime, timedelta, timezone
+import json, os, sys, urllib.request
+from datetime import date, datetime, timezone
 from html import escape
 
 ICONS = {
@@ -91,28 +91,39 @@ def card(t, width, body):
             f'stroke="{t["border"]}" stroke-opacity="{t["bo"]}"/><g class="a">{body}</g></svg>')
 
 
+def smooth(pts):
+    """Monotone cubic path (d3 curveMonotoneX) for evenly spaced points: rounded, never overshoots the data."""
+    h = pts[1][0] - pts[0][0]
+    slope = [(b[1] - a[1]) / h for a, b in zip(pts, pts[1:])]
+    inner = [0 if a * b <= 0 else (1 if a > 0 else -1) * min(abs(a), abs(b), abs(a + b) / 4) * 2
+             for a, b in zip(slope, slope[1:])]
+    m = [(3 * slope[0] - inner[0]) / 2, *inner, (3 * slope[-1] - inner[-1]) / 2]
+    return "".join(f"C{a[0] + h / 3:.1f},{a[1] + p * h / 3:.1f},{b[0] - h / 3:.1f},{b[1] - q * h / 3:.1f},{b[0]:.1f},{b[1]:.1f}"
+                   for a, b, p, q in zip(pts, pts[1:], m, m[1:]))
+
+
 def profile(t, user, days):
     today = max(days)
     months = []
     for back in range(11, -1, -1):
         y, m = divmod(today.year * 12 + today.month - 1 - back, 12)
         months.append((y, m + 1, sum(n for d, n in days.items() if (d.year, d.month) == (y, m + 1))))
-    age = (today - date.fromisoformat(user["createdAt"][:10])).days // 365
+    joined = date.fromisoformat(user["createdAt"][:10])
+    age = today.year - joined.year - ((today.month, today.day) < (joined.month, joined.day))
     body = text(30, 40, user["login"], t["title"], 22)
     rows = [("github", f'{user["contributionsCollection"]["contributionCalendar"]["totalContributions"]} Contributions in the last year'),
             ("repo", f'{user["repositories"]["totalCount"]} Public Repos'),
-            ("clock", f"Joined GitHub {age} years ago")]
+            ("clock", f"Joined GitHub {age} year{'s' * (age != 1)} ago")]
     for i, (name, label) in enumerate(rows):
         body += icon(name, 30, 70 + i * 30, t["icon"]) + text(52, 82 + i * 30, label, t["text"])
     left, right, top, bottom = 310, 650, 45, 160
     peak = max(n for *_, n in months) or 1
     step = (right - left) / 11
-    pts = [(round(left + i * step, 1), round(bottom - n / peak * (bottom - top), 1)) for i, (*_, n) in enumerate(months)]
-    line = " ".join(f"L{x},{y}" for x, y in pts)
-    body += f'<path d="M{left},{bottom} {line} L{right},{bottom}Z" fill="{t["chart"]}" fill-opacity=".85"/>'
+    pts = [(left + i * step, bottom - n / peak * (bottom - top)) for i, (*_, n) in enumerate(months)]
+    body += f'<path d="M{left},{bottom}V{pts[0][1]:.1f}{smooth(pts)}V{bottom}Z" fill="{t["chart"]}" fill-opacity=".85"/>'
     body += f'<path d="M{left},{bottom}H{right}V{top}" fill="none" stroke="{t["text"]}" stroke-opacity=".5"/>'
     for i in (0, 2, 4, 6, 8, 11):
-        body += text(pts[i][0], 178, f"{months[i][0] % 100:02}/{months[i][1]:02}", t["text"], 10, "middle")
+        body += text(round(pts[i][0], 1), 178, f"{months[i][0] % 100:02}/{months[i][1]:02}", t["text"], 10, "middle")
     for frac in (0, .5, 1):
         body += text(right + 6, bottom - frac * (bottom - top) + 3, round(peak * frac), t["text"], 10)
     return card(t, 700, body + text(right, 30, "contributions per month", t["text"], 10, "end"))
@@ -162,8 +173,9 @@ def streak(t, days):
                                  (283, longest[0], "Longest Streak", span(longest))):
         body += text(x, 90, value, t["title"], 28, "middle", 700) + text(x, 120, label, t["text"], 13, "middle")
         body += text(x, 145, sub, t["text"], 10, "middle")
-    body += f'<circle cx="170" cy="78" r="38" fill="none" stroke="{t["icon"]}" stroke-width="5"/>'
-    body += f'<circle cx="170" cy="40" r="11" fill="{t["bg"]}"/><circle cx="170" cy="40" r="6" fill="{t["fire"]}"/>'
+    body += (f'<circle cx="170" cy="78" r="38" fill="none" stroke="{t["icon"]}" stroke-width="5" '
+             'pathLength="100" stroke-dasharray="91 9" stroke-dashoffset="-4.5" transform="rotate(-90 170 78)"/>')
+    body += f'<circle cx="170" cy="40" r="6" fill="{t["fire"]}"/>'
     body += text(170, 88, current[0], t["title"], 28, "middle", 700)
     body += text(170, 142, "Current Streak", t["fire"], 13, "middle", 700)
     return card(t, 340, body + text(170, 164, span(current), t["text"], 10, "middle"))
