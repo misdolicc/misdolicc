@@ -8,15 +8,14 @@ from github_data import ICONS, fetch, streaks
 
 HERE = Path(__file__).parent
 W, H = 850, 520
+PH = 214  # height of the stats panel
 MN = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 FONTS = {"monoton": "monoton", "chakra": "chakrapetch", "monob": "jetbrainsmono"}
-FILES = ["stats", "languages", "tech", "streak"]
-NAMES = ["Stats", "Top languages by commit", "Tech stack", "Contribution streak"]
 TECH = [(t["path"], t["name"]) for t in json.loads((HERE / "tech_stack.json").read_text())]
 
 # building colours: front, side, roof
 K=[('#ff5f9e','#8c1d5e','#ffc2dc'),('#29d7f5','#0e5f95','#c8fbff'),('#ff9a3d','#9c3a1c','#ffe0a8'),('#a06bff','#46239c','#e2d2ff')]
-# dark colour -> light colour, for the hero, the cards and the ticker
+# dark colour -> light colour, for the hero, the panel and the ticker
 HM={'#12041f':'#ffcf9f','#3d0b46':'#ffe0c2','#a81f55':'#e6eefa','#ff6a3d':'#a9d6fb','#fff0a0':'#ffffff','#ffb13d':'#bfe4ff','#ff2f7d':'#3f9ff0','#ff9a4a':'#ffffff','#ff4a7a':'#7cc4ff',
  '#5c1230':'#dd7a4c','#1d0722':'#f4b88f','#0c0314':'#ffe6d2','#8a1c4a':'#e59a72','#5c1240':'#cd6b43','#ff4fa0':'#b8431c','#7d3f58':'#c07a5c',
  '#ff2fa0':'#ffffff','#ff7ac4':'#ffffff','#fff4fb':'#d0125c','#160524':'#fff4ea','#2ff3ff':'#0e93b3','#0b6d8a':'#0e93b3','#3a1450':'#f2cdb2','#2a0c44':'#ffffff','#fff3b8':'#3a2a5e',
@@ -92,7 +91,7 @@ def hero(DAYS,light):
 HERO_CSS='.tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}.up{transform-box:fill-box;transform-origin:50% 100%;animation:up .9s cubic-bezier(.2,1.4,.4,1) both}@keyframes up{from{transform:scaleY(0)}}.nf{animation:nf 8s linear infinite}@keyframes nf{0%,2%,4%,55%,57%,100%{opacity:1}1%,3%,56%{opacity:.35}}.gr{animation:gr 4s linear infinite}@keyframes gr{0%{transform:translateY(319px);opacity:.2}25%{transform:translateY(334px)}50%{transform:translateY(368px)}75%{transform:translateY(430px)}100%{transform:translateY(545px);opacity:1}}.car{animation:ca 10s linear infinite}@keyframes ca{from{offset-distance:0%}to{offset-distance:100%}}.beam{animation:be 9s ease-in-out infinite alternate}@keyframes be{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}'
 
 
-# --- the Mars base along the bottom of each card -----------------------------------------
+# --- the Mars base along the bottom of the panel -----------------------------------------
 SI,RM,WN='#1c0628','#ff7f9f','#ffd36a'   # silhouette, rim light, windows
 def win(x,y,k,w=2.4,h=2.4):return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w}" height="{h}" rx=".8" fill="{WN}"'+(f' class="wi" style="animation-delay:-{k*1.3%6:.1f}s"' if k%3==0 else '')+'/>'
 def rim(d,w=.9,o=.6):return f'<path d="{d}" fill="none" stroke="{RM}" stroke-width="{w}" stroke-opacity="{o}" stroke-linecap="round"/>'
@@ -110,15 +109,12 @@ def rocket(x,g):
     return f'<path d="M{x-14} {g}h28M{x+12} {g}v-31M{x+17} {g}v-31M{x+12} {g-4}l5-6-5-6 5-6-5-6 5-3M{x+6} {g-22}h6" fill="none" stroke="{SI}" stroke-width="1.5"/><path d="{d}" fill="{SI}"/><path d="M{x-6} {g-15}l-5 9v5h5zM{x+6} {g-15}l5 9v5h-5zM{x-3} {g-6}h6l1.5 4h-9z" fill="{SI}"/>'+rim(f'M{x-6} {g-6}v-17q0-8 6-15M{x-6} {g-15}l-5 9')+f'<circle cx="{x}" cy="{g-24}" r="2" fill="{WN}"/><circle cx="{x+17}" cy="{g-33}" r="1.5" fill="#ff3b5c" class="wi"/>'
 def mast(x,g,t=20):return f'<path d="M{x-3} {g}L{x} {g-t}L{x+3} {g}M{x-2} {g-6}h4M{x-1.4} {g-11}h2.8" fill="none" stroke="{SI}" stroke-width="1.3"/><circle cx="{x}" cy="{g-t}" r="1.6" fill="#ff3b5c" class="wi"/>'
 def rover(g):return f'<g class="rv"><path d="M0 {g-4}h15l3-4h-3v-2h-9v3h-6zM3 {g-10}v-4h4v2h-3v2z" fill="#ff9a3e"/>'+''.join(f'<circle cx="{c}" cy="{g-2}" r="2.6" fill="#ff9a3e" stroke="{SI}" stroke-width="1.2"/>' for c in(2,8.5,15))+f'<circle cx="18" cy="{g-6.5}" r="1.2" fill="#ffffff"/></g>'
-def base(i,w,h):
-    g=h-7;q=random.Random(i+40)
-    m=[tube(40,g,150)+dome(34,g,19)+hab(66,g,38)+dome(130,g,14)+solar(168,g,4)+mast(236,g,18)+dish(258,g)+rocket(388,g),
-       hab(20,g,44)+tube(62,g,120)+dome(108,g,17)+dish(148,g)+rocket(226,g)+solar(262,g,3)+tube(330,g,376)+dome(384,g,20)+hab(322,g,32),
-       solar(18,g,3)+tube(76,g,130)+dome(78,g,13)+hab(104,g,40)+mast(166,g,14)+dome(200,g,15,11)+tube(212,g,246)+hab(238,g,34)+dish(292,g)+dome(362,g,24)+mast(400,g,24),
-       rocket(30,g)+tube(66,g,126)+dome(72,g,17)+hab(100,g,42)+solar(154,g,2)+dish(262,g)+tube(300,g,372)+dome(306,g,14)+hab(326,g,32)+dome(384,g,21)][i]
-    x=0;p=f'M0 {h}V{g+1}'
+def base(w,h):
+    g=h-7;q=random.Random(40);x=0;p=f'M0 {h}V{g+1}'
     while x<w:u=q.randint(16,38);p+=f'q{u/2} {q.uniform(-4,2.5):.1f} {u} 0';x+=u
-    return m+f'<path d="{p}V{h}z" fill="{SI}"/>'+(rover(g+5) if i in(1,2) else '')
+    return (tube(40,g,150)+dome(34,g,19)+hab(66,g,38)+dome(130,g,14)+solar(168,g,4)+mast(236,g,18)+dish(258,g)+hab(300,g,44)+rocket(388,g)
+            +solar(448,g,3)+tube(506,g,560)+dome(508,g,13)+hab(534,g,40)+mast(596,g,14)+dome(630,g,15,11)+tube(642,g,676)+hab(668,g,34)+dish(722,g)+dome(788,g,24)+mast(830,g,24)
+            +f'<path d="{p}V{h}z" fill="{SI}"/>'+rover(g+5))
 HAIR=lambda w,h,c:f'<defs><linearGradient id="hr" x2="1" y2="1"><stop stop-color="{c}" stop-opacity=".85"/><stop offset=".45" stop-color="{c}" stop-opacity=".18"/><stop offset="1" stop-color="{c}" stop-opacity=".5"/></linearGradient></defs><rect x=".75" y=".75" width="{w-1.5}" height="{h-1.5}" rx="0" fill="none" stroke="url(#hr)" stroke-width="1.5"/>'
 LC=['#ff5f9e','#29d7f5','#ffb35c','#a06bff']
 def ico(n,x,y,c,s=1):return f'<path transform="translate({x} {y}) scale({s})" fill="{c}" fill-rule="evenodd" d="{ICONS[n]}"/>'
@@ -127,43 +123,34 @@ def arcs(langs,cx,cy,r,sw,cols,gap,extra=''):
     for (_,p),c in zip(langs,cols):
         s+=f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{c}" stroke-width="{sw}" pathLength="100" stroke-dasharray="{max(p-gap,.5):.2f} {100-max(p-gap,.5):.2f}" stroke-dashoffset="{-o:.2f}" transform="rotate(-90 {cx} {cy})" {extra}/>';o+=p
     return s
-def neon(d,c,t,w=2.2):return ''.join(f'<path d="{d}" fill="none" stroke="{k}" stroke-width="{v}" stroke-opacity="{o}" stroke-linejoin="round" stroke-linecap="round"/>' for k,v,o in((c,w*5,.14),(c,w*2.6,.32),(t,w,1)))
-def mark():return f'<g transform="translate(274 56) scale(5.6)">{neon(ICONS["github"],"#ff9a3d","#ffe0a8",.36)}</g>'
-def donut(langs):return arcs(langs,332,116,46,24,LC,4,'stroke-opacity=".16"')+arcs(langs,332,116,46,14,LC,4,'stroke-opacity=".4"')+arcs(langs,332,116,46,6,['#ffc2dc','#c8fbff','#ffe0a8','#e2d2ff'],4)+'<circle cx="332" cy="116" r="27" fill="none" stroke="#c8fbff" stroke-width="1.6" stroke-dasharray="3 7" class="o2" style="transform-origin:332px 116px"/>'
-def badge(x,y,k):return f'<circle cx="{x}" cy="{y}" r="24" fill="{LC[k%4]}" opacity=".13"/><circle cx="{x}" cy="{y}" r="19" fill="{LC[k%4]}" opacity=".16"/>'
+def donut(langs,x,y):return ''.join(arcs(langs,x,y,28,sw,cols,4,f'stroke-opacity="{o}"') for sw,o,cols in((16,.16,LC),(10,.4,LC),(4.5,1,['#ffc2dc','#c8fbff','#ffe0a8','#e2d2ff'])))+f'<circle cx="{x}" cy="{y}" r="15" fill="none" stroke="#c8fbff" stroke-width="1.2" stroke-dasharray="2 5" class="o2" style="transform-origin:{x}px {y}px"/>'
+def badge(x,y,k):return f'<circle cx="{x}" cy="{y}" r="19" fill="{LC[k%4]}" opacity=".13"/><circle cx="{x}" cy="{y}" r="15" fill="{LC[k%4]}" opacity=".16"/>'
 def ring(x,y):
-    r=lambda w,o,c:f'<circle cx="{x}" cy="{y}" r="44" fill="none" stroke="{c}" stroke-width="{w}" stroke-opacity="{o}"/>'
-    return r(16,.13,'#a06bff')+r(9,.32,'#a06bff')+r(3,1,'#e2d2ff')+f'<circle cx="{x}" cy="{y}" r="44" fill="none" stroke="#ffd36b" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="14 86" class="o1" style="transform-origin:{x}px {y}px"/><path d="M139 46V158M281 46V158" stroke="#e2d2ff" stroke-opacity=".35"/>'
+    r=lambda w,o,c:f'<circle cx="{x}" cy="{y}" r="32" fill="none" stroke="{c}" stroke-width="{w}" stroke-opacity="{o}"/>'
+    return r(12,.13,'#a06bff')+r(7,.32,'#a06bff')+r(2.4,1,'#e2d2ff')+f'<circle cx="{x}" cy="{y}" r="32" fill="none" stroke="#ffd36b" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="14 86" class="o1" style="transform-origin:{x}px {y}px"/>'
 
 
-def info(i,st):
-    s='' if i==3 else T(24,40,NAMES[i],'chakra',22,'#fff')
-    if i==0:
-        s+=mark()
-        for k,(n,l,v) in enumerate(st['rows']):
-            y=74+k*25;s+=ico(n,24,y-13,'#ffc2dc')+T(50,y,l,'chakra',16,'#ffe3f2')+T(206,y,str(v),'chakra',17,'#fff','end')
-    if i==1:
-        s+=donut(st['langs'])
-        for k,((n,p),c) in enumerate(zip(st['langs'],LC)):
-            y=80+k*29;s+=f'<rect x="24" y="{y-12}" width="14" height="14" fill="{c}"/>'+T(48,y,n,'chakra',16.5,'#ffe3f2')+T(190,y,f'{p:.0f}%','chakra',16.5,'#fff','end')
-    if i==2:
-        for k,(d,n) in enumerate(TECH):
-            r,c=divmod(k,4);x=(62 if r==0 else 111)+c*98.5;y=78+r*67
-            s+=f'<g class="tk1" style="animation-delay:{k*.16:.2f}s">'+badge(x,y,k)+f'<g transform="translate({x-15} {y-15}) scale(1.25)" fill="#fff"><path d="{d}"/></g></g>'+T(x,y+34,n,'chakra',14,'#ffe3f2','middle')
-    if i==3:
-        s+=ring(210,82)
-        for x,(v,l,u) in zip((70,210,347),st['streaks']):
-            m=x==210;s+=T(x,93,str(v),'chakra',34,'#fff','middle')+T(x,152 if m else 126,l,'chakra',15.5,'#ffd36b' if m else '#ffe3f2','middle')+T(x,174 if m else 148,u,'chakra',13.5,'#e0b4d4','middle')
+def panel(st):
+    """Stats, languages, tech stack and streak side by side on one full-width card."""
+    t=lambda x,y,s,size,fill='#ffe3f2',anchor='start':T(x,y,s,'chakra',size,fill,anchor)
+    s='<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#12041f"/><stop offset=".62" stop-color="#3d0b46"/><stop offset="1" stop-color="#8a1c4a"/></linearGradient></defs>'
+    s+=f'<rect width="{W}" height="{PH}" fill="url(#g)"/>'+base(W,PH)+HAIR(W,PH,'#ff5f9e')+'<path d="M174 24V160M386 24V160M630 24V160" stroke="#e2d2ff" stroke-opacity=".3"/>'
+    for x,name in((22,'Stats'),(188,'Top languages'),(402,'Tech stack'),(644,'Streak')):s+=t(x,35,name,17,'#fff')
+    for k,(icon,label,v) in enumerate(st['rows']):
+        y=63+k*24;s+=ico(icon,22,y-11,'#ffc2dc',.85)+t(43,y,label,13.5)+t(160,y,str(v),14,'#fff','end')
+    s+=donut(st['langs'],338,106)
+    for k,((n,p),c) in enumerate(zip(st['langs'],LC)):
+        y=69+k*27;s+=f'<rect x="188" y="{y-10}" width="11" height="11" fill="{c}"/>'+t(206,y,n if len(n)<11 else n[:8]+'...',13.5)+t(288,y,f'{p:.0f}%',13.5,'#fff','end')
+    for k,(d,n) in enumerate(TECH):
+        r,c=divmod(k,4);x=(424 if r==0 else 452)+c*56;y=69+r*61
+        s+=f'<g class="tk1" style="animation-delay:{k*.16:.2f}s">'+badge(x,y,k)+f'<g transform="translate({x-11.4:.1f} {y-11.4:.1f}) scale(.95)" fill="#fff"><path d="{d}"/></g></g>'+t(x,y+29,n,11.5,anchor='middle')
+    total,current,longest=st['streaks']
+    s+=ring(682,92)+t(682,101,str(current[0]),26,'#fff','middle')+t(682,148,current[1],12.5,'#ffd36b','middle')+t(682,163,current[2],11,'#e0b4d4','middle')
+    for y,(v,label,span) in((66,total),(131,longest)):s+=t(784,y,str(v),24,'#fff','middle')+t(784,y+17,label,12.5,anchor='middle')+t(784,y+32,span,11,'#e0b4d4','middle')
     return s
 
 
-def card(i,st):
-    w,h=420,214
-    return (f'<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#12041f"/><stop offset=".62" stop-color="#3d0b46"/><stop offset="1" stop-color="#8a1c4a"/></linearGradient></defs><rect width="{w}" height="{h}" fill="url(#g)"/>'
-            +base(i,w,h)+HAIR(w,h,K[[2,1,0,3][i]][0])+info(i,st))
-
-
-CARD_CSS='.tk1{animation:t1 4.5s ease-in-out infinite}@keyframes t1{0%,30%,100%{transform:none}12%{transform:translateY(-4px)}}.o1{animation:o1 6s linear infinite}@keyframes o1{to{transform:rotate(360deg)}}.o2{animation:o1 30s linear infinite}.o3{animation:o1 40s linear infinite reverse}'+'.rv{animation:rv 60s linear infinite}@keyframes rv{from{transform:translateX(-24px)}to{transform:translateX(424px)}}.wi{animation:wi 6s ease-in-out infinite}@keyframes wi{50%{opacity:.15}}'
+PANEL_CSS='.tk1{animation:t1 4.5s ease-in-out infinite}@keyframes t1{0%,30%,100%{transform:none}12%{transform:translateY(-4px)}}.o1{animation:o1 6s linear infinite}@keyframes o1{to{transform:rotate(360deg)}}.o2{animation:o1 30s linear infinite}.rv{animation:rv 90s linear infinite}@keyframes rv{from{transform:translateX(-24px)}to{transform:translateX(854px)}}.wi{animation:wi 6s ease-in-out infinite}@keyframes wi{50%{opacity:.15}}'
 
 
 def ticker(msg):
@@ -174,7 +161,7 @@ def ticker(msg):
 
 
 def summary(user,days,commits):
-    """Numbers shown on the cards."""
+    """Numbers shown on the panel."""
     fmt=lambda d:f'{MN[d.month-1]} {d.day}'
     span=lambda s:'' if not s[0] else fmt(s[1]) if s[1]==s[2] else f'{fmt(s[1])} to {fmt(s[2])}'
     current,longest=streaks(days)
@@ -203,7 +190,7 @@ def main(out):
     os.makedirs(out,exist_ok=True)
     for light in (False,True):
         save(out,'hero',W,H,hero(year,light),HERO_CSS,'LANGZHIBO: a neon city on Mars where each tower is a day of contributions',light,HM)
-        for i,name in enumerate(FILES):save(out,name,420,214,card(i,st),CARD_CSS,NAMES[i],light,CM)
+        save(out,'panel',W,PH,panel(st),PANEL_CSS,'GitHub stats, top languages, tech stack and contribution streak',light,CM)
         body,css=ticker(msg);save(out,'activity',W,112,body,css,msg.strip(' *'),light,TM)
 
 
